@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta de Propuesta de Matrimonio</title>
+    <!-- Tipografías elegantes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =====================================================================
+           VARIABLES DE DISEÑO Y PALETA ROMÁNTICA
+           ===================================================================== */
+        :root {
+            --bg-cream: #faf7f2;
+            --bg-proposal: #f3ece1;
+            --card-white: #ffffff;
+            --card-ivory: #fdfbf7;
+            --burgundy: #6b1d2f;
+            --burgundy-dark: #521423;
+            --gold: #c5a059;
+            --gold-light: rgba(197, 160, 89, 0.25);
+            --gold-border: rgba(197, 160, 89, 0.45);
+            --text-dark: #2c2825;
+            --text-muted: rgba(44, 40, 37, 0.65);
+        }
+
+        /* =====================================================================
+           RESET Y CONFIGURACIÓN BASE
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(rgba(197, 160, 89, 0.22) 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+            color: var(--text-dark);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+            transition: background-color 0.9s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body.proposal-active {
+            background-color: var(--bg-proposal);
+            overflow: hidden;
+        }
+
+        /* =====================================================================
+           CONTENEDOR DEL REPRODUCTOR (MODO PANTALLA INICIAL -> MODO BARRA SUPERIOR)
+           ===================================================================== */
+        .music-stage {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 18px;
+            transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            z-index: 40;
+        }
+
+        /* Cuando se desbloquea la carta, el reproductor sube discretamente */
+        .music-stage.docked {
+            min-height: auto;
+            position: sticky;
+            top: 0;
+            padding: 12px 16px;
+            background: rgba(250, 247, 242, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gold-light);
+            box-shadow: 0 4px 20px rgba(107, 29, 47, 0.04);
+        }
+
+        .music-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-white);
+            border: 1px solid var(--gold-border);
+            border-radius: 28px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 18px 45px rgba(107, 29, 47, 0.08);
+            transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .music-stage.docked .music-card {
+            max-width: 620px;
+            border-radius: 999px;
+            padding: 10px 18px;
+            box-shadow: 0 4px 14px rgba(197, 160, 89, 0.14);
+            background: var(--card-ivory);
+        }
+
+        /* Encabezado de bienvenida musical (se oculta al acoplarse arriba) */
+        .welcome-header {
+            margin-bottom: 24px;
+            transition: opacity 0.4s ease, max-height 0.5s ease, margin 0.5s ease;
+            max-height: 200px;
+            overflow: hidden;
+        }
+
+        .music-stage.docked .welcome-header {
+            opacity: 0;
+            max-height: 0;
+            margin-bottom: 0;
+            pointer-events: none;
+        }
+
+        .welcome-badge {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .welcome-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.85rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--burgundy);
+        }
+
+        /* Fila principal del reproductor personalizado */
+        .player-controls-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-cream);
+            border: 1px solid var(--gold-border);
+            border-radius: 999px;
+            padding: 10px 16px;
+            transition: all 0.5s ease;
+        }
+
+        .music-stage.docked .player-controls-row {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold);
+            background-color: var(--burgundy);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(107, 29, 47, 0.25);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .music-stage.docked .play-btn {
+            width: 38px;
+            height: 38px;
+        }
+
+        .play-btn:hover {
+            background-color: var(--burgundy-dark);
+            transform: scale(1.05);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        .track-info-box {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .track-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .track-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-style: italic;
+            color: var(--burgundy);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-time {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--gold-light);
+            border-radius: 999px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold), var(--burgundy));
+            border-radius: 999px;
+            transition: width 0.15s linear;
+        }
+
+        /* =====================================================================
+           IDENTIFICADOR DE ESTADO Y CUENTA REGRESIVA DE 10 SEGUNDOS
+           ===================================================================== */
+        .unlock-status-box {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--gold-border);
+            transition: opacity 0.4s ease, max-height 0.5s ease, margin 0.5s ease, padding 0.5s ease;
+            max-height: 140px;
+            overflow: hidden;
+        }
+
+        .music-stage.docked .unlock-status-box {
+            opacity: 0;
+            max-height: 0;
+            margin-top: 0;
+            padding-top: 0;
+            border: none;
+            pointer-events: none;
+        }
+
+        .status-indicator-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-bottom: 10px;
+        }
+
+        .gold-pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--gold);
+            flex-shrink: 0;
+            animation: goldPulse 1.6s infinite ease-in-out;
+        }
+
+        @keyframes goldPulse {
+            0%, 100% {
+                transform: scale(0.85);
+                box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.6);
+                opacity: 0.65;
+            }
+            50% {
+                transform: scale(1.2);
+                box-shadow: 0 0 0 7px rgba(197, 160, 89, 0);
+                opacity: 1;
+            }
+        }
+
+        .status-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            letter-spacing: 0.02em;
+        }
+
+        .unlock-bar-track {
+            width: 100%;
+            max-width: 300px;
+            height: 5px;
+            margin: 0 auto;
+            background-color: var(--gold-light);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .unlock-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--gold);
+            border-radius: 999px;
+            transition: width 0.2s linear;
+        }
+
+        /* =====================================================================
+           VISTA 1: LA CARTA ("Nuestra Historia")
+           ===================================================================== */
+        #letter-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(22px);
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 36px 20px 72px;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        #letter-section.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #letter-section.fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .letter-eyebrow {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .letter-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--burgundy);
+            line-height: 1.2;
+        }
+
+        .ornament-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .ornament-line {
+            height: 1px;
+            width: 56px;
+            background-color: var(--gold);
+            opacity: 0.65;
+        }
+
+        .ornament-heart {
+            width: 14px;
+            height: 14px;
+            color: var(--gold);
+        }
+
+        .letter-card {
+            background: var(--card-ivory);
+            border: 1px solid var(--gold-border);
+            border-radius: 26px;
+            padding: 40px 32px;
+            box-shadow: 0 12px 36px rgba(107, 29, 47, 0.06);
+        }
+
+        .letter-card p {
+            font-size: 1.3rem;
+            line-height: 1.85;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        /* Letra capitular grande en borgoña en el primer párrafo */
+        .letter-card p.drop-cap::first-letter {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 3.6rem;
+            font-weight: 700;
+            color: var(--burgundy);
+            float: left;
+            line-height: 0.82;
+            margin-right: 12px;
+            margin-top: 4px;
+        }
+
+        /* Botón de tres puntos grandes al final */
+        .dots-wrapper {
+            margin-top: 34px;
+            padding-top: 12px;
+            text-align: center;
+        }
+
+        .dots-trigger {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 16px 28px;
+            border-radius: 20px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease, transform 0.25s ease;
+        }
+
+        .dots-trigger:hover {
+            background-color: rgba(197, 160, 89, 0.12);
+            transform: scale(1.04);
+        }
+
+        .dots-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .big-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--burgundy);
+            display: inline-block;
+            animation: pulseDot 1.8s infinite ease-in-out;
+        }
+
+        .big-dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .big-dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                transform: scale(0.85);
+                opacity: 0.45;
+            }
+            50% {
+                transform: scale(1.28);
+                opacity: 1;
+            }
+        }
+
+        .dots-caption {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        /* =====================================================================
+           VISTA 2: PANTALLA COMPLETA DE LA PROPUESTA (100VH)
+           ===================================================================== */
+        #proposal-section {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-proposal);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 22px;
+            text-align: center;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96);
+            transition: opacity 1s ease, transform 1s ease, visibility 1s;
+            overflow: hidden;
+        }
+
+        #proposal-section.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .proposal-content {
+            max-width: 720px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .proposal-subtitle {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 1.75rem;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+
+        .proposal-question {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.35rem;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: 0.04em;
+            color: var(--burgundy);
+            padding: 26px 16px;
+            border-top: 1px solid var(--gold-border);
+            border-bottom: 1px solid var(--gold-border);
+            margin-bottom: 34px;
+        }
+
+        .proposal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            min-height: 70px;
+        }
+
+        .btn-yes {
+            background-color: var(--burgundy);
+            color: #ffffff;
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            padding: 16px 38px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(107, 29, 47, 0.28);
+            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-yes:hover {
+            background-color: var(--burgundy-dark);
+            box-shadow: 0 14px 32px rgba(107, 29, 47, 0.38);
+        }
+
+        .btn-no {
+            background-color: var(--card-ivory);
+            color: var(--text-muted);
+            border: 1px solid var(--gold-border);
+            border-radius: 999px;
+            padding: 13px 28px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.2s ease;
+            z-index: 25;
+        }
+
+        /* Mensaje final tras presionar SÍ */
+        .acceptance-box {
+            display: none;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+            padding: 12px;
+        }
+
+        .acceptance-box.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .acceptance-heart-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(107, 29, 47, 0.08);
+            border: 1px solid var(--gold-border);
+            color: var(--burgundy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .acceptance-text {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 2rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--burgundy);
+        }
+
+        .back-to-letter {
+            position: absolute;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+            padding: 8px 14px;
+            transition: color 0.25s ease;
+        }
+
+        .back-to-letter:hover {
+            color: var(--burgundy);
+        }
+
+        /* =====================================================================
+           PARTÍCULAS DE CELEBRACIÓN (LLUVIA DE CORAZONES Y CONFETI)
+           ===================================================================== */
+        .celebration-piece {
+            position: fixed;
+            top: -40px;
+            pointer-events: none;
+            z-index: 60;
+            animation: celebrationFall linear forwards;
+        }
+
+        @keyframes celebrationFall {
+            0% {
+                transform: translateY(-5vh) rotate(0deg) scale(0.8);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(108vh) rotate(540deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* =====================================================================
+           ADAPTACIÓN RESPONSIVA PARA MÓVILES
+           ===================================================================== */
+        @media (max-width: 600px) {
+            .music-card {
+                padding: 28px 20px;
+            }
+            .welcome-title {
+                font-size: 1.55rem;
+            }
+            .letter-title {
+                font-size: 2.05rem;
+            }
+            .letter-card {
+                padding: 28px 22px;
+                border-radius: 20px;
+            }
+            .letter-card p {
+                font-size: 1.18rem;
+                line-height: 1.78;
+            }
+            .proposal-subtitle {
+                font-size: 1.45rem;
+            }
+            .proposal-question {
+                font-size: 1.7rem;
+                padding: 20px 10px;
+            }
+            .acceptance-text {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         SECCIÓN DE MÚSICA (PANTALLA INICIAL CENTRADA -> BARRA SUPERIOR AL DESBLOQUEAR)
+         ===================================================================== -->
+    <header id="music-stage" class="music-stage">
+        <div class="music-card">
+            <!-- Título inicial de bienvenida -->
+            <div class="welcome-header">
+                <span class="welcome-badge">Una sorpresa para ti</span>
+                <h1 class="welcome-title">Dale Play a nuestra canción para comenzar...</h1>
+            </div>
+
+            <!-- Reproductor personalizado -->
+            <div class="player-controls-row">
+                <button id="play-pause-btn" class="play-btn" type="button" aria-label="Reproducir o pausar nuestra canción">
+                    <!-- Ícono Play -->
+                    <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <!-- Ícono Pausa -->
+                    <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+
+                <div class="track-info-box">
+                    <div class="track-meta">
+                        <span class="track-title">La Medalla - Camilo &amp; Evaluna Montaner</span>
+                        <span id="track-time" class="track-time">0:00 / 0:00</span>
+                    </div>
+                    <div id="progress-track" class="progress-track" title="Adelantar o retroceder">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identificador de estado y temporizador de 10 segundos -->
+            <div id="unlock-status-box" class="unlock-status-box">
+                <div class="status-indicator-row">
+                    <span class="gold-pulse-dot"></span>
+                    <span id="unlock-status-text" class="status-text">Esperando que inicie la canción...</span>
+                </div>
+                <div class="unlock-bar-track">
+                    <div id="unlock-bar-fill" class="unlock-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Elemento de audio conectado a cancion.mp3 -->
+        <audio id="bg-music" src="cancion.mp3" preload="metadata" loop></audio>
+    </header>
+
+    <!-- =====================================================================
+         VISTA 1: CARTA COMPLETA ("Nuestra Historia")
+         ===================================================================== -->
+    <main id="letter-section">
+        <div class="letter-header">
+            <p class="letter-eyebrow">10 MESES &bull; MÁS DE 3 AÑOS JUNTOS</p>
+            <h2 class="letter-title">Nuestra Historia</h2>
+            <div class="ornament-divider">
+                <span class="ornament-line"></span>
+                <svg class="ornament-heart" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="ornament-line"></span>
+            </div>
+        </div>
+
+        <article class="letter-card">
+            <p class="drop-cap">Hoy me detuve a pensar en todo el camino que nos trajo hasta aquí. Aunque nuestro noviazgo oficial solo lleve 10 mesecitos, la verdad es que durante más de tres años he podido ver, contar y vivir con esa persona increíble que muchos no creerían cómo eres en realidad si yo lo contara. He tenido la fortuna de contar con alguien que, por mucho tiempo, ha estado ahí para escucharme, dejando incluso su carácter y su orgullo a un lado por mí.</p>
+
+            <p>Durante todo este tiempo, desde que nos conocimos, te has convertido en ese lugar seguro que realmente nunca pensé que lograría tener. Sé que aún me cuesta un poco que me veas quebrado, pero eso no significa que no lo seas; aunque a veces no lo demuestre, mi mejor momento al finalizar el día es llegar a casa, a ese refugio que eres tú.</p>
+
+            <p>Quiero darte las gracias, desde lo más profundo de mi corazón, por haber estado ahí para mí sin importar las circunstancias, los días difíciles o los retos que se atravesaron en el camino. Por eso no pido ningún regalo material, ya que contar con tu apoyo incondicional es el regalo más grande y sincero que me puedes dar.</p>
+
+            <p>Gracias por enseñarme a disfrutar de la vida. Antes de ti, muchas cosas pasaban de largo, pero tú llegaste con tu luz y tu forma de ver el mundo para mostrarme cómo valorar cada instante y cómo reír más fuerte.</p>
+
+            <p>Estos últimos diez meses como pareja han sido la confirmación de que la decisión que tomamos fue de las mejores, ya que ambos hemos descubierto cosas de las que, por temor, no nos creíamos capaces. Esta relación es tan bonita y sincera que, aunque no sea perfecta, los dos hemos dado todo de nosotros para ir construyendo poco a poco nuestro hogar y nuestra familia.</p>
+
+            <p>Gracias por ser mi compañera, mi mejor amiga y el amor de mi vida. Llevamos más de tres años conociéndonos y 10 mesecitos siendo novios, pero siento que toda mi vida me estuvo preparando para este momento. Ya eres mi casa, mi familia y mi todo; hoy solo quiero poner nuestro hogar bajo la bendición de Dios y pedirte que caminemos juntos para siempre.</p>
+
+            <!-- Botón de tres puntos grandes al final -->
+            <div class="dots-wrapper">
+                <button id="open-proposal-btn" class="dots-trigger" type="button" aria-label="Continuar a la sorpresa final">
+                    <span class="dots-row">
+                        <span class="big-dot"></span>
+                        <span class="big-dot"></span>
+                        <span class="big-dot"></span>
+                    </span>
+                    <span class="dots-caption">Toca para continuar</span>
+                </button>
+            </div>
+        </article>
+    </main>
+
+    <!-- =====================================================================
+         VISTA 2: PANTALLA COMPLETA DE LA PROPUESTA
+         ===================================================================== -->
+    <section id="proposal-section" aria-hidden="true">
+        <div class="proposal-content">
+            <p class="proposal-subtitle">Nuestra historia apenas comienza...</p>
+
+            <h2 class="proposal-question">¿QUIERES DARME EL PRIVILEGIO DE SER MI ESPOSA?</h2>
+
+            <div id="proposal-actions" class="proposal-actions">
+                <button id="btn-yes" class="btn-yes" type="button">¡SÍ, ACEPTO!</button>
+                <button id="btn-no" class="btn-no" type="button">No</button>
+            </div>
+
+            <div id="acceptance-box" class="acceptance-box">
+                <div class="acceptance-heart-badge">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <p class="acceptance-text">¡Sabía que dirías que sí! Te amo por siempre, mi futura esposa.</p>
+            </div>
+        </div>
+
+        <button id="back-to-letter-btn" class="back-to-letter" type="button">Volver a leer la carta</button>
+    </section>
+
+    <!-- =====================================================================
+         JAVASCRIPT: REPRODUCTOR, DETECTOR DE 10 SEGUNDOS, EVASIÓN Y CELEBRACIÓN
+         ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referencias del reproductor y detector de 10 segundos
+            const audio = document.getElementById('bg-music');
+            const musicStage = document.getElementById('music-stage');
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const iconPlay = document.getElementById('icon-play');
+            const iconPause = document.getElementById('icon-pause');
+            const trackTime = document.getElementById('track-time');
+            const progressTrack = document.getElementById('progress-track');
+            const progressFill = document.getElementById('progress-fill');
+            const unlockStatusText = document.getElementById('unlock-status-text');
+            const unlockBarFill = document.getElementById('unlock-bar-fill');
+
+            // Referencias de vistas y botones de propuesta
+            const letterSection = document.getElementById('letter-section');
+            const proposalSection = document.getElementById('proposal-section');
+            const openProposalBtn = document.getElementById('open-proposal-btn');
+            const backToLetterBtn = document.getElementById('back-to-letter-btn');
+            const proposalActions = document.getElementById('proposal-actions');
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            const acceptanceBox = document.getElementById('acceptance-box');
+
+            // Bandera para desbloquear la carta una sola vez al llegar al segundo 10
+            let letterUnlocked = false;
+            const UNLOCK_SECONDS = 10;
+
+            // Formatear segundos a M:SS
+            function formatTime(sec) {
+                if (isNaN(sec) || !isFinite(sec)) return '0:00';
+                const minutes = Math.floor(sec / 60);
+                const seconds = Math.floor(sec % 60);
+                return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            }
+
+            // Actualizar ícono Play / Pausa
+            function syncPlayIcon() {
+                if (audio.paused) {
+                    iconPlay.style.display = 'block';
+                    iconPause.style.display = 'none';
+                } else {
+                    iconPlay.style.display = 'none';
+                    iconPause.style.display = 'block';
+                }
+            }
+
+            // Actualizar duración total cuando cargan los metadatos del MP3
+            audio.addEventListener('loadedmetadata', () => {
+                trackTime.textContent = `0:00 / ${formatTime(audio.duration)}`;
+            });
+
+            // Botón Play / Pausa
+            playPauseBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    audio.play().then(() => {
+                        syncPlayIcon();
+                    }).catch(() => {
+                        unlockStatusText.textContent = 'No se pudo cargar cancion.mp3. Verifica el archivo.';
+                    });
+                } else {
+                    audio.pause();
+                    syncPlayIcon();
+                    if (!letterUnlocked) {
+                        unlockStatusText.textContent = 'Canción en pausa • Dale Play para continuar';
+                    }
+                }
+            });
+
+            audio.addEventListener('play', syncPlayIcon);
+            audio.addEventListener('pause', syncPlayIcon);
+
+            // Permitir hacer clic en la barra de progreso
+            progressTrack.addEventListener('click', (e) => {
+                if (!audio.duration) return;
+                const rect = progressTrack.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                audio.currentTime = ratio * audio.duration;
+            });
+
+            // Función que acopla el reproductor arriba y muestra la carta sin cortar la música
+            function unlockLetterView() {
+                if (letterUnlocked) return;
+                letterUnlocked = true;
+
+                unlockStatusText.textContent = '♪ Abriendo tu carta...';
+                unlockBarFill.style.width = '100%';
+
+                setTimeout(() => {
+                    musicStage.classList.add('docked');
+                    letterSection.style.display = 'block';
+
+                    // Forzar reflow para disparar la transición fade-in suave
+                    void letterSection.offsetWidth;
+                    letterSection.classList.add('visible');
+                }, 450);
+            }
+
+            // Monitoreo continuo del tiempo de reproducción (identificador de 10 segundos)
+            audio.addEventListener('timeupdate', () => {
+                const current = audio.currentTime;
+                const duration = audio.duration || 0;
+
+                // Actualizar contador y barra de progreso general de la canción
+                trackTime.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+                if (duration > 0) {
+                    progressFill.style.width = `${(current / duration) * 100}%`;
+                }
+
+                // Lógica del identificador de los primeros 10 segundos
+                if (!letterUnlocked) {
+                    if (current < UNLOCK_SECONDS) {
+                        const remaining = Math.ceil(UNLOCK_SECONDS - current);
+                        const progressPercent = Math.min(100, (current / UNLOCK_SECONDS) * 100);
+                        unlockStatusText.textContent = `♪ Escuchando nuestra canción... tu carta se abrirá en ${remaining}s`;
+                        unlockBarFill.style.width = `${progressPercent}%`;
+                    } else {
+                        unlockLetterView();
+                    }
+                }
+            });
+
+            // =================================================================
+            // TRANSICIÓN DE LA CARTA A LA PANTALLA COMPLETA DE LA PROPUESTA
+            // =================================================================
+            openProposalBtn.addEventListener('click', () => {
+                letterSection.classList.add('fade-out');
+                document.body.classList.add('proposal-active');
+
+                setTimeout(() => {
+                    letterSection.style.display = 'none';
+                    proposalSection.classList.add('visible');
+                    proposalSection.setAttribute('aria-hidden', 'false');
+                }, 450);
+            });
+
+            backToLetterBtn.addEventListener('click', () => {
+                proposalSection.classList.remove('visible');
+                proposalSection.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('proposal-active');
+
+                // Restablecer posición del botón "No" si se había movido
+                btnNo.style.position = '';
+                btnNo.style.left = '';
+                btnNo.style.top = '';
+
+                setTimeout(() => {
+                    letterSection.style.display = 'block';
+                    letterSection.classList.remove('fade-out');
+                    void letterSection.offsetWidth;
+                    letterSection.classList.add('visible');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 400);
+            });
+
+            // =================================================================
+            // BOTÓN "NO" EVASIVO Y CRECIMIENTO DEL BOTÓN "SÍ"
+            // =================================================================
+            const playfulPhrases = [
+                '¿Segura?',
+                'Piénsalo bien...',
+                '¡Error 404!',
+                'Ese botón no sirve',
+                'Intenta con el otro',
+                '¡Casi me atrapas!',
+                '¿De verdad? 😉'
+            ];
+            let dodgeAttempts = 0;
+            let yesScale = 1;
+
+            function moveNoButton(e) {
+                if (e && e.type === 'touchstart') {
+                    e.preventDefault();
+                }
+
+                // Cambiar texto divertido
+                btnNo.textContent = playfulPhrases[dodgeAttempts % playfulPhrases.length];
+                dodgeAttempts++;
+
+                // Hacer crecer suavemente el botón "¡SÍ, ACEPTO!"
+                yesScale = Math.min(1.45, yesScale + 0.08);
+                btnYes.style.transform = `scale(${yesScale})`;
+
+                // Calcular límites seguros dentro de la ventana visible
+                const padding = 24;
+                const btnRect = btnNo.getBoundingClientRect();
+                const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnRect.height - 90);
+
+                const randomX = Math.floor(padding + Math.random() * (maxX - padding));
+                const randomY = Math.floor(padding + Math.random() * (maxY - padding));
+
+                btnNo.style.position = 'fixed';
+                btnNo.style.left = `${randomX}px`;
+                btnNo.style.top = `${randomY}px`;
+            }
+
+            btnNo.addEventListener('mouseover', moveNoButton);
+            btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
+            btnNo.addEventListener('click', moveNoButton);
+
+            // =================================================================
+            // CELEBRACIÓN AL PRESIONAR "¡SÍ, ACEPTO!"
+            // =================================================================
+            function launchCelebration() {
+                const colors = ['#6b1d2f', '#c5a059', '#8e2940', '#dfbe78', '#ffffff'];
+                const totalPieces = 75;
+
+                for (let i = 0; i < totalPieces; i++) {
+                    setTimeout(() => {
+                        const piece = document.createElement('div');
+                        piece.className = 'celebration-piece';
+
+                        const isHeart = Math.random() > 0.35;
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        const size = Math.floor(12 + Math.random() * 16);
+                        const startLeft = Math.random() * 100;
+                        const fallDuration = (2.8 + Math.random() * 2.4).toFixed(2);
+
+                        piece.style.left = `${startLeft}vw`;
+                        piece.style.animationDuration = `${fallDuration}s`;
+
+                        if (isHeart) {
+                            piece.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                        } else {
+                            piece.style.width = `${size * 0.6}px`;
+                            piece.style.height = `${size * 0.9}px`;
+                            piece.style.backgroundColor = color;
+                            piece.style.borderRadius = '3px';
+                        }
+
+                        document.body.appendChild(piece);
+
+                        setTimeout(() => {
+                            piece.remove();
+                        }, parseFloat(fallDuration) * 1000 + 200);
+                    }, i * 35);
+                }
+            }
+
+            btnYes.addEventListener('click', () => {
+                // Ocultar botones y mostrar mensaje emotivo final
+                proposalActions.style.display = 'none';
+                btnNo.style.display = 'none';
+
+                acceptanceBox.classList.add('visible');
+                launchCelebration();
+            });
+        });
+    </script>
+</body>
+</html>
